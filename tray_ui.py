@@ -118,6 +118,7 @@ def load_state_into_app():
     state.notify_on_success = config.get("notify_on_success", True)
     state.notify_on_failure = config.get("notify_on_failure", True)
     state.notify_on_missed  = config.get("notify_on_missed", True)
+    state.password          = config.get("password", "password")
     return True
 
 def rebuild_next_backup():
