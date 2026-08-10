@@ -35,18 +35,27 @@ config = load_config()
 if not config:
     sys.exit()
 
-aws_access_key = config.get("aws_access_key", "")
-aws_secret_key = config.get("aws_secret_key", "")
-s3_bucket_name = config.get("s3_bucket_name", "")
-storage_path = config.get("storage_path", "")
-schedule = config.get("schedule", "Daily")
-weekday = config.get("weekday", "Mon")
-hour = config.get("hour", "12")
-minute = config.get("minute", "00")
-ampm = config.get("ampm", "AM")
-last_backup = config.get("last_backup", "Never")
-region_name = config.get("region_name", "us-east-1")
-endpoint_url = config.get("endpoint_url", "http://10.0.0.108:4566")
+s3_access_key     = config.get("s3_access_key", "")
+s3_secret_key     = config.get("s3_secret_key", "")
+s3_bucket_name    = config.get("s3_bucket_name", "")
+storage_path      = config.get("storage_path", "")
+schedule          = config.get("schedule", "Daily")
+weekday           = config.get("weekday", "Mon")
+hour              = config.get("hour", "12")
+minute            = config.get("minute", "00")
+ampm              = config.get("ampm", "AM")
+last_backup       = config.get("last_backup", "Never")
+region_name       = config.get("region_name", "us-east-1")
+endpoint_url      = config.get("endpoint_url", "https://storage.googleapis.com")
+email_enabled     = config.get("email_enabled", False)
+email_recipient   = config.get("email_recipient", "")
+email_sender      = config.get("email_sender", "")
+email_password    = config.get("email_password", "")
+notify_on_success = config.get("notify_on_success", True)
+notify_on_failure = config.get("notify_on_failure", True)
+notify_on_missed  = config.get("notify_on_missed", True)
+password          = config.get("password", "password")
+
 
 source_drive = "C:" #let user choose?
 target_drive = storage_path[:2]
@@ -91,6 +100,7 @@ try:
         "notify_on_failure": notify_on_failure,
         "notify_on_missed":  config.get("notify_on_missed", True),
         "auto_backup":       config.get("auto_backup", True),
+        "password":          config.get("password", "password")
     }
     with open(CONFIG_FILE, "w") as f:
         json.dump(config_data, f, indent=4)
@@ -98,11 +108,12 @@ try:
     notify("3-2-1 Backup Tool", "Backup Completed Successfully!")
     
     upload_backup(target_drive=target_drive, 
-        aws_access_key_id=aws_access_key, 
-        aws_secret_access_key=aws_secret_key, 
+        aws_access_key_id=s3_access_key, 
+        aws_secret_access_key=s3_secret_key, 
         region_name=region_name, 
         bucket_name=s3_bucket_name, 
-        endpoint_url=endpoint_url)
+        endpoint_url=endpoint_url,
+        password=password)
 
     notify("3-2-1 Backup Tool", "Backup Uploaded to Cloud!")
 
