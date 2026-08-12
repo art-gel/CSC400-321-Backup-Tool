@@ -10,9 +10,7 @@ Step 1 – Clone the project repository from GitHub
 
 Step 2 – Install all required Python packages: pip install -r requirements.txt 
 
-Step 3 – Add Required Image Assets in the project root directory 
-
-Step 4 – Run the application as Administrator 
+Step 3 – Run the application as Administrator 
 
  
 
