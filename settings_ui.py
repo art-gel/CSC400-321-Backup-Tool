@@ -8,7 +8,7 @@ from scheduler import Scheduler
 def open_settings(icon, state, update_icon, root, modal_wait=False):
 
     app = ctk.CTkToplevel(root)
-    app.geometry("560x430")
+    app.geometry("560x480")
     app.title("3-2-1 Backup Tool Settings")
     try:
         icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backup.ico")
@@ -172,7 +172,35 @@ def open_settings(icon, state, update_icon, root, modal_wait=False):
         fg_color="transparent", hover_color=("gray80", "gray30"),
         command=toggle_secret)
     eye_btn.pack(side="left", padx=(4, 0))
+    
+    # Encryption Password
+    q_enc_pass = make_label_row(tab1, "Encryption Password", "encryption_password",
+                                grid_row=7, grid_col=0, colspan=2, pady=(12, 0))
+    enc_pass_frame = ctk.CTkFrame(tab1, fg_color="transparent")
+    enc_pass_frame.grid(row=8, column=0, columnspan=2, padx=PAD_X, sticky="w")
 
+    enc_password_entry = ctk.CTkEntry(enc_pass_frame, width=ENTRY_W * 2 - 10, show="*")
+    enc_password_entry.insert(0, getattr(state, "password", ""))
+    enc_password_entry.pack(side="left")
+
+    enc_pass_visible = False
+    
+    def toggle_enc_pass():
+        nonlocal enc_pass_visible
+        if enc_pass_visible:
+            enc_password_entry.configure(show="*")
+            enc_eye_btn.configure(image=eye_closed)
+        else:
+            enc_password_entry.configure(show="")
+            enc_eye_btn.configure(image=eye_open)
+        enc_pass_visible = not enc_pass_visible
+
+    enc_eye_btn = ctk.CTkButton(
+        enc_pass_frame, text="", image=eye_closed, width=36,
+        fg_color="transparent", hover_color=("gray80", "gray30"),
+        command=toggle_enc_pass)
+    enc_eye_btn.pack(side="left", padx=(4, 0))
+    
     # Storage Tab
     storage_path = ctk.StringVar(value=getattr(state, "storage_path", ""))
     drive_map = {}
@@ -391,7 +419,7 @@ def open_settings(icon, state, update_icon, root, modal_wait=False):
                                text_color=("gray50", "gray60"))
 
     for entry in (s3_key, s3_secret, bucket, endpoint_entry,
-                  hour_entry, minute_entry):
+                  hour_entry, minute_entry, enc_password_entry):
         entry.bind("<KeyRelease>", check_all_fields)
 
     storage_path.trace_add("write", check_all_fields)
@@ -580,6 +608,8 @@ def open_settings(icon, state, update_icon, root, modal_wait=False):
         state.notify_on_failure  = notify_failure_var.get()
         state.notify_on_missed   = notify_missed_var.get()
 
+        state.password = enc_password_entry.get()
+
         config_data = {
             "s3_access_key":   state.s3_access_key,
             "s3_secret_key":   state.s3_secret_key,
@@ -601,6 +631,7 @@ def open_settings(icon, state, update_icon, root, modal_wait=False):
             "notify_on_success":  state.notify_on_success,
             "notify_on_failure":  state.notify_on_failure,
             "notify_on_missed":   state.notify_on_missed,
+            "password":   state.password,
         }
 
         if auto_backup_var.get():
