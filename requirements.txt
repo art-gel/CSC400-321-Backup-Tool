@@ -1,0 +1,13 @@
+asposestorage==1.0.2
+boto3==1.43.48
+botocore==1.43.48
+config==0.5.1
+cryptography==50.0.0
+ctktooltip==0.9
+customtkinter==6.0.0
+encryption==0.0.1
+fastapi==0.141.1
+Pillow==12.3.0
+pystray==0.19.5
+pywin32==312
+win11toast==0.36.3
